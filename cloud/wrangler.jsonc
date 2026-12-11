@@ -1,0 +1,10 @@
+{
+  "name": "glance-food-scan-qwq-1025",
+  "main": "worker.mjs",
+  "compatibility_date": "2026-12-10",
+  "workers_dev": true,
+  "vars": { "GLANCE_ORIGIN": "https://qwq-1025.github.io" },
+  "ratelimits": [
+    { "name": "SCAN_LIMIT", "namespace_id": "8571", "simple": {"limit": 12, "period": 60} }
+  ]
+}

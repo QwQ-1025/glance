@@ -13,7 +13,7 @@ body{margin:0;color:var(--ink);background:var(--cream);font:18px/1.45 var(--sans
 header{display:flex;align-items:center;justify-content:space-between;padding:0 0 18px;border-bottom:1px solid var(--rule);gap:10px}
 .brand{font:700 33px/1 var(--serif);letter-spacing:-1.8px;color:var(--green)} .brand sup{font:700 14px/1 var(--sans);vertical-align:top}
 .indicator{font-size:14px;font-weight:650;color:var(--muted)}
-section[hidden],dialog:not([open]){display:none}
+[hidden],section[hidden],dialog:not([open]){display:none}
 main>section{padding-top:24px}
 h1,h2,p{margin:0}
 h1{font:normal clamp(40px,9vw,62px)/1.02 var(--serif);letter-spacing:-.048em;margin-bottom:12px}
@@ -49,6 +49,12 @@ dialog{width:min(92vw,430px);max-height:92dvh;overflow:auto;padding:26px;border:
 dialog::backdrop{background:#10221799}
 label{display:block;font-size:16px;font-weight:650;margin-top:12px}
 input,select{display:block;width:100%;min-height:50px;background:#fffdf7;color:var(--ink);border:1px solid #7d8d7a;border-radius:7px;padding:8px 10px}
+.reference-block,.cloud-block{margin:18px 0;padding:16px;border:1px solid var(--rule);border-radius:10px;background:#f4f3e8}
+.cloud-block summary{min-height:34px;font-weight:650;cursor:pointer;color:var(--green)}
+.reference-block .note,.cloud-block .note{margin-top:6px}
+.cloud-block button{margin-top:10px}
+.source-list{margin:12px 0;padding-left:22px}.source-list li{margin:12px 0}.source-list a{color:var(--green)}
+#referenceFood{max-width:100%}
 .danger{color:#833625}.status{color:#783415;font-size:16px}
 .file-input{display:none}
 .aux{display:flex;align-items:center;justify-content:center;gap:clamp(8px,2.5vw,20px);flex-wrap:wrap}
@@ -83,6 +89,7 @@ header .brand sup{margin-left:2px}
  .aux .link:first-child{padding-left:0}
  .home-choices .note{margin:10px 0 0}
  #review{grid-template-rows:auto auto;align-items:start}
+ #review.manual-review:not([hidden]){display:block;max-width:690px;margin-inline:auto}
  .review-intro{grid-column:2;grid-row:1}
  #reviewFigure{grid-column:1;grid-row:1/3;margin:0;min-height:440px;height:100%}
  #reviewPhoto{position:absolute;inset:0;height:100%;width:100%}
@@ -113,7 +120,7 @@ header .brand sup{margin-left:2px}
 <input class="file-input" id="cameraInput" aria-label="Take a meal photo with the camera" type="file" accept="image/*" capture="environment">
 <input class="file-input" id="photoInput" aria-label="Choose a meal photo" type="file" accept="image/*">
 <p class="status" id="fileError" role="alert"></p>
-<p class="note">Photo recognition runs on this device. Your photos stay private.</p>
+<p class="note">The first scan runs on this device. You choose whether to send a photo to DeepSeek when cloud scanning is connected.</p>
 </div></section>
 <section id="review" hidden>
 <div class="review-intro"><button type="button" class="back" data-home>← Start over</button>
@@ -127,7 +134,12 @@ header .brand sup{margin-left:2px}
 <button class="secondary" type="button" id="scan">Check area</button></div>
 <p id="analysisMessage" class="note" aria-live="polite" role="status"></p>
 <button type="button" id="replacePhoto" class="link" hidden>Start with another photo</button>
-<p id="replacementError" class="photo-error" role="alert"></p></div>
+<p id="replacementError" class="photo-error" role="alert"></p>
+<details id="cloudPanel" class="cloud-block" hidden><summary>Scan with DeepSeek</summary>
+<p class="note">Sending shares a resized copy of this photo with the Glance server and DeepSeek. Check the suggested foods before calculating a meal estimate.</p>
+<div id="teamField"><label for="teamCode">Team access code</label><input type="password" id="teamCode" autocomplete="off" maxlength="200"></div>
+<button class="secondary" id="cloudScan" type="button">Send this photo to DeepSeek</button></details>
+</div>
 <ul class="foodlist" id="foods"></ul>
 <p id="empty" class="empty">Your list is empty. Add the first food on your plate.</p>
 <button type="button" class="secondary" id="add">+ Add a food</button>
@@ -139,6 +151,8 @@ header .brand sup{margin-left:2px}
 <div class="card"><small id="resultLabel">Example glycemic load</small><div class="result" id="resultValue">Moderate</div><p id="resultDescription">This shows how Glance could describe a meal’s possible effect on blood sugar.</p></div>
 <p id="resultExplanation">This sample uses an illustrative estimate. Glance does not measure or predict your blood sugar.</p>
 <p class="summary" id="recap"></p>
+<ul class="source-list" id="resultSources" aria-label="Food references"></ul>
+<p class="note"><a href="reference/SOURCES.md" target="_blank" rel="noopener">Food data and methods</a></p>
 <div class="actions">
 <button type="button" class="secondary" id="edit">Edit foods and portions</button>
 <button type="button" class="primary" data-home>Check another meal</button>
@@ -150,13 +164,22 @@ header .brand sup{margin-left:2px}
 <h2 id="editorTitle">Add a food</h2>
 <label for="foodName">Food</label><input required maxlength="50" id="foodName" list="examples" autocomplete="off">
 <datalist id="examples"><option>White rice</option><option>Tofu</option><option>Bok choy</option><option>Noodles</option><option>Broccoli</option></datalist>
-<label for="quantity">Amount</label><select id="quantity" required><option value="">Choose an amount</option><option>¼</option><option>½</option><option>¾</option><option>1</option><option>1½</option><option>2</option><option>3</option><option>4</option></select>
-<label for="unit">Unit</label><select id="unit"><option value="bowl">Bowl</option><option value="cup">Cup</option><option value="piece">Piece</option><option value="tablespoon">Tablespoon</option><option value="serving">Serving</option></select>
+<div class="reference-block">
+<label for="referenceFood">Match a tested food and preparation</label>
+<select id="referenceFood"><option value="">No confirmed match</option></select>
+<p class="note" id="referenceHelp"></p>
+<div id="weightField" hidden><label for="grams">Prepared, edible portion (grams)</label>
+<input type="number" id="grams" step="any" min="0.01" max="10000" inputmode="decimal"></div></div>
+<div id="householdFields"><label for="quantity">Amount</label><select id="quantity" required><option value="">Choose an amount</option><option>¼</option><option>½</option><option>¾</option><option>1</option><option>1½</option><option>2</option><option>3</option><option>4</option></select>
+<label for="unit">Unit</label><select id="unit"><option value="bowl">Bowl</option><option value="cup">Cup</option><option value="piece">Piece</option><option value="tablespoon">Tablespoon</option><option value="serving">Serving</option></select></div>
 <div class="actions"><button class="primary" type="submit">Save food</button>
 <button type="button" id="close" class="secondary">Cancel</button>
 <button type="button" class="link danger" id="remove">Remove this food</button></div>
 </form>
 </dialog>
+<script src="cloud-config.js"></script>
+<script src="cloud-scan.js"></script>
+<script src="meal-reference.js"></script>
 <script src="vision/recognize.js"></script>
 <script>
 'use strict';
@@ -170,6 +193,10 @@ const sampleFoods = [
 const sections = ['home','review','result'];
 let route = 'sample', foods = [], editing = null, objectURL = null;
 let photoRequest = 0, analysisRequest = 0, uploadedFile = null, recognizing = false;
+let referenceRows = [], referenceController = 0, cloudAbort = null;
+const cloudEndpoint = window.GlanceCloud.endpoint();
+byId('cloudPanel').hidden = !cloudEndpoint;
+byId('teamField').hidden = !cloudEndpoint || (cloudEndpoint.origin === location.origin && ['localhost','127.0.0.1','[::1]'].includes(location.hostname));
 byId('hero').src=photo;
 function showScreen(id) {
  for (const name of sections) byId(name).hidden = name !== id;
@@ -178,6 +205,9 @@ function showScreen(id) {
  byId(id).querySelector('h1').focus({preventScroll:true});
 }
 function releasePhoto() {
+ if (cloudAbort) { cloudAbort.abort(); cloudAbort = null; }
+ byId('cloudPanel').open=false;
+ byId('teamCode').value='';
  if (objectURL) URL.revokeObjectURL(objectURL);
  objectURL=null; uploadedFile=null; analysisRequest++; recognizing=false;
  byId('photoInput').value=''; byId('cameraInput').value='';
@@ -190,6 +220,7 @@ function clearMeal() {
  showScreen('home');
 }
 function portion(food) {
+ if(food.referenceId && Number.isFinite(food.grams))return food.grams+' g';
  if(!food.quantity)return 'Set portion';
  const plural=['1½','2','3','4'].includes(food.quantity);
  return food.quantity+' '+food.unit+(plural?'s':'');
@@ -207,23 +238,26 @@ function drawFoods() {
    row.append(button); list.append(row);
  }
  byId('empty').hidden=foods.length>0;
- byId('estimate').disabled=!foods.length||foods.some(f=>!f.quantity)||recognizing;
+ byId('estimate').disabled=!foods.length||foods.some(f=>!f.quantity&&!f.grams)||recognizing;
+ byId('cloudScan').disabled=recognizing;
  byId('add').disabled=recognizing;
 }
 function begin(method) {
  route=method; byId('region').value='whole'; byId('replacePhoto').hidden=true; byId('replacementError').textContent=''; byId('analysisMessage').textContent=''; byId('analysis').hidden=method!=='upload'; byId('review').removeAttribute('aria-busy');
  byId('empty').textContent='Your list is empty. Add the first food on your plate.';
- byId('estimate').textContent=method==='upload'?'Review meal summary':'See example estimate';
+ byId('estimate').textContent='See meal estimate';
  foods=method==='sample'?sampleFoods.map(food=>({...food})):[];
  const ownPhoto=method==='upload';
- byId('reviewPrompt').textContent=method==='sample'?'These are prepared suggestions for the sample photo. Tap a food or portion to correct it.':ownPhoto?'Check one dish at a time. Choose an area of the photo to look for another food, then set each portion.':'Use the sample photo as a reference. Add each food and its portion.';
+ byId('reviewPrompt').textContent=method==='sample'?'These are prepared suggestions for the sample photo. Tap a food or portion to correct it.':ownPhoto?'Compare the list with your plate. Remove duplicates, add missed foods, then confirm each preparation and portion.':'Add the foods in your meal. Match each one to a tested preparation and enter its weight for a load estimate.';
+ byId('reviewFigure').hidden=method==='manual';
+ byId('review').classList.toggle('manual-review',method==='manual');
  byId('reviewPhoto').classList.toggle('user-photo',ownPhoto);
  byId('reviewPhoto').src=ownPhoto?objectURL:photo;
  byId('reviewPhoto').alt=ownPhoto?'Your selected meal photograph':'Sample meal with white rice, tofu and bok choy';
  drawFoods(); showScreen('review');
 }
 const regions={whole:null,left:{x:0.25,y:0.5},right:{x:0.75,y:0.5},upper:{x:0.5,y:0.25},lower:{x:0.5,y:0.75},center:{x:0.5,y:0.5}};
-async function recognizePhoto() {
+async function recognizePhoto(method='local') {
  if(!uploadedFile||!objectURL)return;
  const ticket=++analysisRequest;
  const current=()=>ticket===analysisRequest && route==='upload';
@@ -232,21 +266,33 @@ async function recognizePhoto() {
  byId('review').setAttribute('aria-busy','true');
  byId('scan').disabled=true; byId('region').disabled=true; byId('replacePhoto').hidden=true; byId('replacementError').textContent='';
  byId('empty').textContent='Looking for foods in the photo…';
- status('Starting food recognition…');
+ status(method==='cloud'?'Sending your photo to DeepSeek…':'Starting food recognition…');
  drawFoods();
  try {
-   if(!window.GlanceRecognizer?.recognize)throw Error('unavailable');
-   const options={onStatus:status};
-   const focus=regions[byId('region').value]; if(focus)options.focus=focus;
-   const matches=await window.GlanceRecognizer.recognize(uploadedFile,options);
+   let matches;
+   if (method==='cloud') {
+     const controller = new AbortController();
+     cloudAbort=controller;
+     const timer = setTimeout(()=>controller.abort(),65000);
+     try {matches=await window.GlanceCloud.scan(uploadedFile,byId('teamCode').value,controller.signal);}
+     finally {clearTimeout(timer); if (cloudAbort===controller) cloudAbort=null;}
+   } else {
+     const options={onStatus:status};
+     const focus=regions[byId('region').value]; if(focus)options.focus=focus;
+     matches=await window.GlanceRecognizer.recognize(uploadedFile,options);
+   }
    if(!current())return;
    const seen=new Set(foods.flatMap(f=>[f.name,f.originalName].filter(Boolean).map(n=>n.toLowerCase())));
    const suggestions=[]; let hadMatch=false;
    for(const match of (Array.isArray(matches)?matches:[])){
      const name=typeof match?.name==='string'?match.name.trim().slice(0,50):'';
      if(name)hadMatch=true;
+     if (method==='cloud' && name && match.referenceId) {
+       const existing=foods.find(f=>[f.name,f.originalName].some(n=>n?.toLowerCase()===name.toLowerCase()));
+       if(existing && !existing.referenceId) existing.suggestedId=match.referenceId;
+     }
      if(name&&!seen.has(name.toLowerCase())){
-       seen.add(name.toLowerCase());suggestions.push({name,originalName:name,quantity:'',unit:'serving'});
+       seen.add(name.toLowerCase());suggestions.push({name,originalName:name,suggestedId:method==='cloud'?match.referenceId:null,quantity:'',unit:'serving'});
      }
    }
    foods=[...foods,...suggestions];
@@ -254,9 +300,9 @@ async function recognizePhoto() {
    else if(hadMatch) status('The suggested food is already on your list. Try a different area or add a food by hand.');
    else status('No food was identified in this area. Check another area or add a food by hand.');
    byId('replacePhoto').hidden=suggestions.length>0;
- } catch {
+ } catch(error) {
    if(!current())return;
-   status('This area could not be checked. You can try again or add a food by hand.');
+   status(method==='cloud' ? (error.name==='AbortError'?'The cloud scan timed out. Try again or enter the food by hand.':error.message) : 'This area could not be checked. You can try again or add a food by hand.');
    byId('replacePhoto').hidden=false;
  } finally {
    if(current()){
@@ -267,6 +313,35 @@ async function recognizePhoto() {
    }
  }
 }
+function syncPortionFields() {
+ const matched=Boolean(byId('referenceFood').value);
+ byId('weightField').hidden=!matched; byId('grams').required=matched; byId('grams').disabled=!matched;
+ byId('householdFields').hidden=matched; byId('quantity').required=!matched; byId('quantity').disabled=matched;
+}
+byId('referenceFood').onchange=()=>{
+ const row=referenceRows.find(r=>r.id===byId('referenceFood').value);
+ if(row && !byId('foodName').value.trim())byId('foodName').value=row.name;
+ syncPortionFields();
+};
+async function populateReferences(food, ticket) {
+ const dropdown=byId('referenceFood');
+ try {
+   const rows=await GlanceReference.list();
+   if (ticket!==referenceController || !byId('editor').open) return;
+   referenceRows=rows;
+   for (const row of rows) dropdown.add(new Option(row.name,row.id));
+   dropdown.value=food.referenceId||'';
+   dropdown.disabled=false;
+   const hint=rows.find(r=>r.id===food.suggestedId);
+   byId('referenceHelp').textContent=hint && !food.referenceId ?
+     'DeepSeek suggests “'+hint.name+'”. Choose it only if the preparation matches.' :
+     'Select a matching tested preparation. If the recipe is unknown, keep “No confirmed match”.';
+ } catch {
+   if (ticket!==referenceController || !byId('editor').open) return;
+   byId('referenceHelp').textContent='Food references could not load. You can still save the food and return to it later.';
+ }
+ syncPortionFields();
+}
 function openEditor(index) {
  editing=index;
  const food=foods[index]||{name:'',quantity:'1',unit:'bowl'};
@@ -274,24 +349,41 @@ function openEditor(index) {
  byId('foodName').value=food.name; byId('foodName').setCustomValidity('');
  byId('quantity').value=food.quantity; byId('unit').value=food.unit;
  byId('remove').hidden=index===null;
+ byId('grams').value=food.grams??'';
+ byId('referenceFood').replaceChildren(new Option('No confirmed match',''));
+ byId('referenceFood').disabled=true;
+ byId('referenceHelp').textContent='Loading tested foods…';
+ syncPortionFields();
  byId('editor').showModal();
+ populateReferences(food,++referenceController);
 }
 function focusFood(index) {
  const items=byId('foods').querySelectorAll('button');
  (items[Math.max(0,Math.min(index,items.length-1))]||byId('add')).focus();
 }
-byId('foodName').oninput=()=>byId('foodName').setCustomValidity('');
+byId('foodName').oninput=()=>{
+ byId('foodName').setCustomValidity('');
+ if(byId('referenceFood').value){
+   byId('referenceFood').value='';
+   byId('referenceHelp').textContent='The food name changed. Choose its tested preparation again to use the estimate.';
+   syncPortionFields();
+ }
+};
 byId('foodForm').onsubmit=event=>{
  event.preventDefault();
  const name=byId('foodName').value.trim();
  if (!name) { byId('foodName').setCustomValidity('Enter a food name.'); byId('foodName').reportValidity(); return; }
- const data={name,quantity:byId('quantity').value,unit:byId('unit').value};
+ const referenceId=byId('referenceFood').value || null;
+ const data={name,referenceId,grams:referenceId?byId('grams').valueAsNumber:null,
+   quantity:referenceId?'':byId('quantity').value,unit:byId('unit').value};
+ if(referenceId&&(!Number.isFinite(data.grams)||data.grams<=0))return;
  const i=editing===null?foods.length:editing;
  foods[i]={...foods[i],...data}; byId('editor').close(); drawFoods(); focusFood(i);
 };
 byId('close').onclick=()=>byId('editor').close();
 byId('remove').onclick=()=>{if(editing===null)return;foods.splice(editing,1);byId('editor').close();drawFoods();focusFood(editing);};
-byId('scan').onclick=recognizePhoto;
+byId('scan').onclick=()=>recognizePhoto();
+byId('cloudScan').onclick=()=>{if(!recognizing&&cloudEndpoint)recognizePhoto('cloud');};
 byId('replacePhoto').onclick=()=>byId('photoInput').click();
 byId('camera').onclick=()=>byId('cameraInput').click();
 byId('upload').onclick=()=>byId('photoInput').click();
@@ -319,15 +411,28 @@ byId('sample').onclick=()=>{photoRequest++;releasePhoto();begin('sample');};
 byId('manual').onclick=()=>{photoRequest++;releasePhoto();begin('manual');};
 byId('add').onclick=()=>openEditor(null);
 byId('estimate').onclick=()=>{
- if(!foods.length||foods.some(f=>!f.quantity)||recognizing)return;
- const own=route==='upload';
- byId('result').querySelector('h1').textContent=own?'Your meal':'Meal estimate';
- byId('resultTag').textContent=own?'Photo reviewed':'Fictional example';
- byId('resultLabel').textContent=own?'Foods you confirmed':'Example glycemic load';
- byId('resultValue').textContent=own?String(foods.length):'Moderate';
- byId('resultDescription').textContent=own?'Your meal summary uses the foods and portions you selected.':'This shows how Glance could describe a meal’s possible effect on blood sugar.';
- byId('resultExplanation').textContent=own?'This prototype identifies possible foods. A personal blood sugar estimate is unavailable.':'This sample uses an illustrative estimate. Glance does not measure or predict your blood sugar.';
- byId('recap').textContent='Your meal · '+foods.map(f=>f.name+' ('+portion(f)+')').join(', ')+'.';
+ if(!foods.length||foods.some(f=>!f.quantity&&!f.grams)||recognizing)return;
+ const {entries,covered,total}=GlanceReference.estimate(foods,referenceRows);
+ const shortGL=value=>value<1?'<1':String(Math.round(value));
+ byId('result').querySelector('h1').textContent='Meal estimate';
+ byId('resultTag').textContent=route==='sample'?'Sample plate':'Reviewed meal';
+ byId('resultLabel').textContent='Estimated meal glycemic load';
+ byId('resultValue').textContent=total===null?'Incomplete':(total<1?'<1':'≈ '+shortGL(total));
+ byId('resultDescription').textContent=total===null?
+   covered+' of '+entries.length+' foods have a confirmed reference and weight. Edit the foods to complete the estimate.' :
+   'Calculated from the tested foods you matched and the grams you entered.';
+ byId('resultExplanation').textContent='Glycemic load (GL) estimates the carbohydrate impact of a portion. Recipes and individual responses vary. This estimate cannot predict your glucose reading or guide medication doses.';
+ byId('recap').textContent='';
+ const sources=byId('resultSources'); sources.replaceChildren();
+ for(const {food,reference,gl} of entries){
+   const li=document.createElement('li');
+   if(reference){
+     li.append(food.name+' · '+food.grams+' g · GL '+shortGL(gl)+'. ');
+     const link=document.createElement('a');link.href=reference.source;link.target='_blank';link.rel='noopener';link.textContent=reference.name;li.append(link);
+     li.append(' (GI '+reference.gi+', '+Number(reference.carbPer100.toFixed(1))+' g available carbohydrate per 100 g).');
+   }else li.textContent=food.name+' · '+portion(food)+' · no confirmed reference and weight';
+   sources.append(li);
+ }
  showScreen('result');
 };
 byId('edit').onclick=()=>showScreen('review');
