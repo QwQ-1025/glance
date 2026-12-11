@@ -2,7 +2,9 @@
 
 [Open the Glance meal review app](https://qwq-1025.github.io/glance/). Photograph a meal, review the suggested foods and confirm which preparations and weights match your plate.
 
-The first scan uses the model on your device. Where cloud scanning is configured, you can explicitly send a resized meal photo to DeepSeek for another look. Its suggestions can point to one of the 35 measured food preparations in the reference catalog. Review each match before entering the edible portion in grams. Unmatched items leave the whole-meal estimate incomplete.
+The first scan uses the model on your device. You can also choose to send a resized meal photo to DeepSeek. English and Chinese food names can match a tested preparation automatically. Ambiguous names offer preparation choices. Check the match and enter the edible portion in grams. A partial estimate names the included foods and lists exclusions.
+
+“Try a sample meal” opens an editable example with 150 g of cooked white rice, tofu and bok choy. The displayed glycemic load covers only the rice. The example portions are preset.
 
 Glance calculates glycemic load from published GI and available carbohydrate per serving. Individual glucose readings and medication decisions are outside the scope of this prototype. [Data sources, licenses and calculation checks](reference/SOURCES.md)
 

@@ -1,12 +1,19 @@
 # Glance food references
 
-The 35 records in `foods.json` describe individual tested foods. The data describe an edible portion as served. The rice weights are cooked weights. Each record links to the publication and identifies the source table entry.
+The 43 records in `foods.json` describe individual tested foods. The data describe an edible portion as served. The rice weights are cooked weights. Each record links to the publication and identifies the source table entry.
 
 ## Attribution and reuse
 
-32 records were adapted from Table 1 of Christiani Jeyakumar Henry, Rina Yu Chin Quek, Bhupinder Kaur, Sangeetha Shyam and Harvinder Kaur Gilcharan Singh (2021), *A glycaemic index compendium of non-western foods*, Nutrition & Diabetes 11, article 2. © The Author(s) 2021. Glance selected rows, edited food names, assigned identifiers and converted experimental portions to carbohydrate per 100 g. The table is available under Creative Commons Attribution 4.0 International. [Article and data table](https://pmc.ncbi.nlm.nih.gov/articles/PMC7791047/#Tab1) · [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)
+40 records were adapted from Table 1 of Christiani Jeyakumar Henry, Rina Yu Chin Quek, Bhupinder Kaur, Sangeetha Shyam and Harvinder Kaur Gilcharan Singh (2021), *A glycaemic index compendium of non-western foods*, Nutrition & Diabetes 11, article 2. © The Author(s) 2021. Glance selected rows, edited food names, assigned identifiers and converted experimental portions to carbohydrate per 100 g. The table is available under Creative Commons Attribution 4.0 International. [Article and data table](https://pmc.ncbi.nlm.nih.gov/articles/PMC7791047/#Tab1) · [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)
 
 Three cooked rice records come directly from Chee-Hee Se, Khun-Aik Chuah, Ankitta Mishra, Ratnam Wickneswari and Tilakavati Karupaiah (2016), *Evaluating Crossbred Red Rice Variants for Postprandial Glucometabolic Responses*, Nutrients 8, article 308. © 2016 by the authors. Glance selected the commercial varieties, used the cooked weights in Table 1 and GI means in Table 2, named the varieties and converted the portions. The original study gives jasmine rice a GI of 77. The compendium's corresponding entry of 78.7 appears in the primary study's insulin column. [Article and data tables](https://pmc.ncbi.nlm.nih.gov/articles/PMC4882720/) · [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)
+
+## Additional tested preparations
+
+- The white rice congee entry uses the measured cooked yield (290 g from a 50 g available-carbohydrate portion) and the capillary-plasma GI (98.4) for plain Kaohsiung 145 japonica rice porridge. The water-to-rice ratio affects carbohydrate per gram. A thinner porridge or a mixed congee may differ. [Yang, Chang and Lin, Table 1 and results](https://www.jstage.jst.go.jp/article/fstr/23/2/23_297/_html/-char/en)
+- Foxtail millet porridge and cooked foxtail millet use separate test portions and GI measurements from the same experiment. [Ren et al., 2016](https://doi.org/10.1039/C5FO01074H)
+- Singapore-style fried rice vermicelli uses the 333 g Hong Kong test serving in Table 1 and its matching GI of 54 in Table 2. [Chen et al., Tables 1 and 2](https://www.wjgnet.com/1007-9327/full/v16/i12/1512.htm)
+- The four dried fruits use the single-food serving weights in Table 1 and the single-food GI results in Table 4 of the Beijing trial. Coated or sweetened fruit may have a different composition. [Zhu et al., 2018](https://www.mdpi.com/2072-6643/10/6/694)
 
 ## How the numbers work
 
