@@ -4,7 +4,7 @@
 
 The first scan uses the model on your device. You can also choose to send a resized meal photo to DeepSeek. English and Chinese food names can match a tested preparation automatically. Ambiguous names offer preparation choices. Check the match and enter the edible portion in grams. A partial estimate names the included foods and lists exclusions.
 
-“Try a sample meal” opens an editable example with 150 g of cooked white rice, tofu and bok choy. The displayed glycemic load covers only the rice. The example portions are preset.
+“Try a sample meal” opens an editable example with 200 g of plain white rice congee, 45 g of youtiao, a 65 g steamed char siu bao and 120 g of edible red apple. All four foods have matching study references. The portions are preset for the example.
 
 Glance calculates glycemic load from published GI and available carbohydrate per serving. Individual glucose readings and medication decisions are outside the scope of this prototype. [Data sources, licenses and calculation checks](reference/SOURCES.md)
 
