@@ -266,7 +266,7 @@ function begin(method) {
  byId('estimate').textContent='See meal estimate';
  foods=method==='sample'?sampleFoods.map(food=>({...food})):[];
  const ownPhoto=method==='upload';
- byId('reviewPrompt').textContent=method==='sample'?'These are example portions. Tap a food to change the preparation or amount.':ownPhoto?'Check the list against your plate. Tap a food to review its suggested preparation and enter the portion.':'Enter a food name in English or Chinese to find its preparation, then add your portion.';
+ byId('reviewPrompt').textContent=method==='sample'?'Tap a food to adjust its weight in grams. When the portions look right, select “See meal estimate”.':ownPhoto?'Check the list against your plate. Tap a food to review its suggested preparation and enter the portion.':'Enter a food name in English or Chinese to find its preparation, then add your portion.';
  byId('reviewFigure').hidden=method==='manual';
  byId('review').classList.toggle('manual-review',method==='manual');
  byId('reviewPhoto').classList.toggle('user-photo',ownPhoto);
@@ -476,7 +476,7 @@ async function selectMealPhoto(event){
 }
 byId('photoInput').onchange=selectMealPhoto;
 byId('cameraInput').onchange=selectMealPhoto;
-byId('sample').onclick=()=>{photoRequest++;releasePhoto();begin('sample');showEstimate();};
+byId('sample').onclick=()=>{photoRequest++;releasePhoto();begin('sample');};
 byId('manual').onclick=()=>{photoRequest++;releasePhoto();begin('manual');};
 byId('add').onclick=()=>openEditor(null);
 async function showEstimate(){
